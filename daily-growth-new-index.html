@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff7f5">
+  <title>吱吱的成长清单</title>
+  <style>
+    :root {
+      --pink: #f3a9b9;
+      --pink-deep: #d97991;
+      --lavender: #c9b9e8;
+      --cream: #fffaf2;
+      --ink: #514653;
+      --muted: #9a8d9b;
+      --line: #f1e5e8;
+      --green: #9abfa9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 14px 48px;
+      background: linear-gradient(160deg, #fff7f5 0%, #fbf7ff 55%, #fffaf2 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .page { max-width: 620px; margin: 0 auto; }
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 26px 22px 22px; border-radius: 25px;
+      background: linear-gradient(135deg, #ffe5eb, #eee8ff);
+      box-shadow: 0 8px 24px rgba(180, 145, 170, .12);
+    }
+    .hero:after { content: "🐾"; position: absolute; right: 18px; top: 12px; font-size: 42px; opacity: .22; transform: rotate(16deg); }
+    .eyebrow { font-size: 12px; letter-spacing: 2px; color: #a47e9c; }
+    h1 { margin: 8px 0 7px; font-size: 27px; letter-spacing: 1px; }
+    .subtitle { margin: 0; font-size: 13px; color: #887b91; line-height: 1.7; }
+    .date-line { margin-top: 18px; font-size: 13px; color: #8c7188; }
+    .card {
+      margin-top: 16px; padding: 19px 18px;
+      border: 1px solid rgba(241, 229, 232, .9); border-radius: 21px;
+      background: rgba(255,255,255,.88); box-shadow: 0 5px 18px rgba(180,145,170,.07);
+    }
+    .card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom: 13px; }
+    h2 { margin:0; font-size:17px; }
+    .small { color:var(--muted); font-size:12px; }
+    .progress-track { height:8px; border-radius:20px; background:#f5edf1; overflow:hidden; margin: 10px 0 5px; }
+    .progress-fill { height:100%; width:0; border-radius:20px; background:linear-gradient(90deg,var(--pink),var(--lavender)); transition:width .2s; }
+    .task {
+      display:flex; align-items:flex-start; gap:11px;
+      padding: 12px 0; border-bottom:1px dashed #f1e8ed;
+      font-size:14px; line-height:1.5;
+    }
+    .task:last-child { border-bottom:0; padding-bottom:2px; }
+    .task input { appearance:none; flex:0 0 19px; width:19px; height:19px; margin:1px 0 0; border:1.6px solid #dfcbd8; border-radius:7px; background:#fff; cursor:pointer; }
+    .task input:checked { background:var(--pink); border-color:var(--pink); }
+    .task input:checked:after { content:"✓"; display:block; color:white; text-align:center; font-size:13px; line-height:17px; font-weight:700; }
+    .task.done span { color:#b2a6b2; text-decoration:line-through; }
+    .task span { flex:1; }
+    .task em { display:block; margin-top:3px; color:#a79aa7; font-size:11px; font-style:normal; }
+    textarea {
+      width:100%; min-height:86px; resize:vertical; border:1px solid var(--line);
+      border-radius:13px; padding:12px; color:var(--ink); background:#fffdfd;
+      font:inherit; font-size:13px; outline:none;
+    }
+    textarea:focus { border-color:#e6b5c5; }
+    .buttons { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    button {
+      border:0; border-radius:999px; padding:10px 15px; font:inherit;
+      font-size:12px; cursor:pointer; background:#f8e5eb; color:#986779;
+    }
+    button.primary { background:linear-gradient(100deg,#efb1c0,#d3c4ef); color:#fff; }
+    button.ghost { background:#f4f0f7; color:#85758f; }
+    .foot { text-align:center; color:#b2a4b0; font-size:11px; margin:20px 0 0; line-height:1.8; }
+    @media (max-width:380px) { h1 {font-size:24px;} .card {padding:16px 14px;} }
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <div class="eyebrow">A LITTLE PROGRESS, EVERY DAY</div>
+    <h1>吱吱的成长清单 🌷</h1>
+    <p class="subtitle">不用一下子变得很厉害。今天比昨天多走一步，就很好。</p>
+    <div class="date-line" id="today"></div>
+  </header>
+
+  <section class="card">
+    <div class="card-head"><h2>☁️ 今日进度</h2><span class="small" id="daily-count">0 / 5 已完成</span></div>
+    <div class="progress-track"><div class="progress-fill" id="daily-bar"></div></div>
+    <div class="small" id="daily-tip">慢慢来，完成一点也算进步。</div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>📖 每日小任务</h2><span class="small">按自己的节奏完成</span></div>
+    <div id="daily-tasks">
+      <label class="task"><input type="checkbox" data-kind="daily" data-id="english"><span>英语学习<em>建议 30 分钟：词汇复习、短句/短文阅读</em></span></label>
+      <label class="task"><input type="checkbox" data-kind="daily" data-id="course"><span>课程任务<em>完成当天课程作业，或整理课堂笔记</em></span></label>
+      <label class="task"><input type="checkbox" data-kind="daily" data-id="reading"><span>专业输入<em>读一点网络与新媒体相关内容，哪怕 10 分钟</em></span></label>
+      <label class="task"><input type="checkbox" data-kind="daily" data-id="photo"><span>观察与记录<em>拍一张喜欢的照片，练习发现生活细节</em></span></label>
+      <label class="task"><input type="checkbox" data-kind="daily" data-id="rest"><span>好好休息<em>给自己留一点放松时间，不必把每天排满</em></span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>🌱 本周成长任务</h2><span class="small" id="weekly-count">0 / 3 已完成</span></div>
+    <div class="progress-track"><div class="progress-fill" id="weekly-bar"></div></div>
+    <div id="weekly-tasks">
+      <label class="task"><input type="checkbox" data-kind="weekly" data-id="work"><span>完成一个手机摄影 / 剪辑小作品<em>不要求发布，完成一次练习就好</em></span></label>
+      <label class="task"><input type="checkbox" data-kind="weekly" data-id="policy"><span>了解一次推免或升学信息<em>查学校通知、问辅导员，逐步弄清规则</em></span></label>
+      <label class="task"><input type="checkbox" data-kind="weekly" data-id="review"><span>做一次每周复盘<em>记录本周完成了什么、下周最重要的一件事</em></span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>🐱 今日随手记</h2><span class="small">写给未来的自己</span></div>
+    <textarea id="note" placeholder="今天有什么小收获？遇到了什么困难？也可以只写一句话……"></textarea>
+    <div class="buttons">
+      <button class="primary" id="report">生成进度汇报</button>
+      <button class="ghost" id="copy">复制汇报</button>
+      <button class="ghost" id="reset">重置今日打卡</button>
+    </div>
+    <p class="small" id="status" aria-live="polite"></p>
+  </section>
+  <p class="foot">🐾 每一点认真都值得被记录<br>打卡数据保存在当前浏览器中。更换设备或清除浏览器数据后，记录可能不会同步。</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const today = new Date();
+  const dayKey = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay()+6)%7));
+  const weekKey = monday.getFullYear() + '-' + String(monday.getMonth()+1).padStart(2,'0') + '-' + String(monday.getDate()).padStart(2,'0');
+  const dailyStoreKey = 'josie-growth-daily-' + dayKey;
+  const weeklyStoreKey = 'josie-growth-weekly-' + weekKey;
+  const noteKey = 'josie-growth-note-' + dayKey;
+  $('today').textContent = today.toLocaleDateString('zh-CN', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  let reportText = '';
+
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { return {}; }
+  }
+  function saveChecks() {
+    const daily = {}, weekly = {};
+    document.querySelectorAll('input[type="checkbox"]').forEach(input => {
+      (input.dataset.kind === 'daily' ? daily : weekly)[input.dataset.id] = input.checked;
+    });
+    localStorage.setItem(dailyStoreKey, JSON.stringify(daily));
+    localStorage.setItem(weeklyStoreKey, JSON.stringify(weekly));
+    updateProgress();
+  }
+  function updateProgress() {
+    ['daily','weekly'].forEach(kind => {
+      const inputs = [...document.querySelectorAll(`[data-kind="${kind}"]`)];
+      const done = inputs.filter(x => x.checked).length;
+      const total = inputs.length;
+      const percent = total ? done / total * 100 : 0;
+      $(kind + '-count').textContent = `${done} / ${total} 已完成`;
+      $(kind + '-bar').style.width = percent + '%';
+      inputs.forEach(x => x.closest('.task').classList.toggle('done', x.checked));
+      if (kind === 'daily') $('daily-tip').textContent = done === total ? '今天的任务完成啦，记得给自己一点奖励。' : done === 0 ? '慢慢来，完成一点也算进步。' : `已经完成 ${done} 项，继续按自己的节奏来。`;
+    });
+  }
+  function loadChecks() {
+    const daily = read(dailyStoreKey), weekly = read(weeklyStoreKey);
+    document.querySelectorAll('input[type="checkbox"]').forEach(input => {
+      const data = input.dataset.kind === 'daily' ? daily : weekly;
+      input.checked = Boolean(data[input.dataset.id]);
+      input.addEventListener('change', saveChecks);
+    });
+    $('note').value = localStorage.getItem(noteKey) || '';
+    updateProgress();
+  }
+  $('note').addEventListener('input', () => localStorage.setItem(noteKey, $('note').value));
+  function buildReport() {
+    const lines = [`吱吱的成长记录｜${dayKey}`, '', '【今日任务】'];
+    document.querySelectorAll('[data-kind="daily"]').forEach(input => {
+      const name = input.closest('.task').querySelector('span').childNodes[0].textContent.trim();
+      lines.push(`${input.checked ? '☑' : '□'} ${name}`);
+    });
+    const dailyDone = document.querySelectorAll('[data-kind="daily"]:checked').length;
+    lines.push(`今日完成：${dailyDone}/5`, '', '【本周任务】');
+    document.querySelectorAll('[data-kind="weekly"]').forEach(input => {
+      const name = input.closest('.task').querySelector('span').childNodes[0].textContent.trim();
+      lines.push(`${input.checked ? '☑' : '□'} ${name}`);
+    });
+    const weeklyDone = document.querySelectorAll('[data-kind="weekly"]:checked').length;
+    lines.push(`本周完成：${weeklyDone}/3`, '', '【今日随手记】', $('note').value.trim() || '（今天没有写备注）');
+    reportText = lines.join('\n');
+    $('status').textContent = '汇报已生成，可以复制后发给哥哥一起复盘。';
+    return reportText;
+  }
+  $('report').addEventListener('click', buildReport);
+  $('copy').addEventListener('click', async () => {
+    const text = reportText || buildReport();
+    try {
+      await navigator.clipboard.writeText(text);
+      $('status').textContent = '已复制，可以粘贴发送。';
+    } catch (_) {
+      const area = document.createElement('textarea');
+      area.value = text; document.body.appendChild(area); area.select();
+      document.execCommand('copy'); area.remove();
+      $('status').textContent = '已尝试复制；如果没有成功，可以长按汇报文字复制。';
+    }
+  });
+  $('reset').addEventListener('click', () => {
+    if (!confirm('只重置今天的每日打卡和今日备注，不影响本周任务。确定吗？')) return;
+    document.querySelectorAll('[data-kind="daily"]').forEach(input => input.checked = false);
+    localStorage.removeItem(dailyStoreKey);
+    localStorage.removeItem(noteKey);
+    $('note').value = '';
+    $('status').textContent = '今天的打卡已重置。';
+    updateProgress();
+  });
+  loadChecks();
+})();
+</script>
+</body>
+</html>
